@@ -1,0 +1,70 @@
+hostname HT_HUB1
+!
+!
+crypto isakmp policy 10
+ encr aes
+ authentication pre-share
+ group 14
+crypto isakmp key TCC_DMVPN address 0.0.0.0
+crypto isakmp keepalive 10 periodic
+!
+!
+crypto ipsec transform-set TCC esp-aes esp-sha-hmac
+ mode tunnel
+!
+crypto ipsec profile TCC-PROFILE
+ set transform-set TCC
+!
+!
+!
+!
+interface Loopback2
+ ip address 192.168.2.252 255.255.255.255
+!
+interface Loopback3
+ ip address 192.168.3.252 255.255.255.255
+!
+interface Tunnel10
+ ip address 172.16.10.254 255.255.255.0
+ no ip redirects
+ no ip split-horizon eigrp 10
+ ip nhrp authentication TCC
+ ip nhrp map multicast dynamic
+ ip nhrp network-id 10
+ ip nhrp redirect
+ tunnel source Ethernet0/0
+ tunnel mode gre multipoint
+ tunnel key 10
+ tunnel protection ipsec profile TCC-PROFILE
+!
+interface Ethernet0/0
+ ip address 100.100.100.2 255.255.255.252
+!
+interface Ethernet0/1
+ no ip address
+ shutdown
+!
+router eigrp 10
+ network 172.16.10.0 0.0.0.255
+ network 192.168.2.252 0.0.0.0
+ network 192.168.3.252 0.0.0.0
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 0.0.0.0 0.0.0.0 100.100.100.1
+!
+!
+!
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+!
+end
