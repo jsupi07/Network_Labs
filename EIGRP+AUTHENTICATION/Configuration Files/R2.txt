@@ -1,0 +1,98 @@
+Building configuration...
+
+Current configuration : 1738 bytes
+!
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R2
+!
+boot-start-marker
+boot-end-marker
+!
+aqm-register-fnf
+!
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+key chain EIGRP_AUTHENTICATION
+ key 10
+  key-string !mpl3m3ntE1GRP
+key chain EIGRP_KEYS
+ key 20
+  key-string !mpl3m3ntsh@
+!
+!
+redundancy
+!
+!
+interface Ethernet0/0
+ no ip address
+ shutdown
+!
+interface Ethernet0/1
+ ip address 10.0.12.2 255.255.255.252
+!
+interface Ethernet0/2
+ no ip address
+ shutdown
+!
+interface Ethernet0/3
+ ip address 10.0.23.2 255.255.255.252
+!
+!
+router eigrp EIGRO+SHA
+ !
+ address-family ipv4 unicast autonomous-system 20
+  !
+  af-interface Ethernet0/1
+   authentication mode hmac-sha-256 !mpl3m3ntsh@
+   authentication key-chain EIGRP_KEYS
+  exit-af-interface
+  !
+  af-interface Ethernet0/3
+   authentication mode hmac-sha-256 !mpl3m3ntsh@
+   authentication key-chain EIGRP_KEYS
+  exit-af-interface
+  !
+  topology base
+  exit-af-topology
+  network 10.0.0.0 0.0.31.255
+  eigrp router-id 2.2.2.2
+ exit-address-family
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!
+!
+control-plane
+!
+!
+banner motd ^CIMPLEMENT EIGRP^C
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+!
+end
